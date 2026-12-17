@@ -1,0 +1,23 @@
+name: Feature request
+description: A new check, adapter, integration or change in behavior.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The delivery problem
+      description: What goes wrong in your pipeline today, and how you notice it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose
+      description: The check, option or integration you have in mind, and how a pass and a fail would look.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Existing tools
+      description: Tools or FFmpeg filters that already measure this, if you know any. avproof prefers running an existing checker to reimplementing it.

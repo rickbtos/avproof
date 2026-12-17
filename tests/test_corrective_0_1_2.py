@@ -604,7 +604,7 @@ class Def06Versions(unittest.TestCase):
     def test_def06_cli_reports_the_version(self):
         code, out, _ = run("--version")
         self.assertEqual((code, out.strip()), (0, f"avproof {avproof.__version__}"))
-        self.assertEqual(avproof.__version__, "0.1.4")  # 0.1.3 and 0.1.4: version bump
+        self.assertEqual(avproof.__version__, "0.1.5")  # 0.1.3 to 0.1.5: version bump
 
 
 # ----------------------------------------------------------------- DEF-07 portable checkpoints

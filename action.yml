@@ -1,6 +1,7 @@
 # avproof composite GitHub Action.
-# STATUS (0.1.3): prepared, NOT executed on GitHub runners yet. The argument
-# building below is exercised locally by tests/test_action.py (bash, stub
+# STATUS (0.1.5): the action job of the CI workflow ran this action on GitHub
+# runners for 0.1.4 (private repository, 2026-12-17) and passed. The argument
+# building below is also exercised locally by tests/test_action.py (bash, stub
 # avproof); see docs/testing/test-report.md and docs/testing/private-ci.md.
 name: avproof
 description: Check an audio/video file against a deliverable spec and keep a verifiable QC receipt.

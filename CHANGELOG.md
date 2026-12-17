@@ -2,10 +2,38 @@
 
 All notable changes are documented here. Format: Keep a Changelog. Versioning: SemVer.
 
+## [0.1.5] - unreleased
+
+First public release. Versions 0.1.0 to 0.1.4 below were development
+versions and were never published; they are kept for the record.
+
+Documentation and packaging only: no change to avproof's behaviour, its
+dependencies, or the steps of the CI workflow and the composite Action
+(only their STATUS comments are updated). 0.1.4 passed 17 of 17 CI jobs
+before publication (2026-12-17).
+
+### Added
+- Release documentation: issue forms, a pull request template, supported
+  versions and private reporting in SECURITY.md, and a maturity and
+  limitations section in the README.
+- Package metadata: project URLs (source, issues, changelog) and the
+  Python 3.10-3.13 classifiers.
+
+### Changed
+- The README installs from PyPI (`pip install avproof`), and its links point
+  to the repository on GitHub so that they also work on PyPI.
+- The receipt predicate type `https://avproof.dev/qc-result/v0.1` is
+  documented as a provisional identifier in a domain the project does not
+  control (README, GOVERNANCE.md). The predicate itself is unchanged.
+- CONTRIBUTING.md: the sign-off rule applies from the first public
+  release; commits made before publication carry no sign-off.
+- Version 0.1.5. In the release workspace the 0.1.4 wheel and sdist move,
+  unchanged, to `archive/releases/0.1.4/`.
+
 ## [0.1.4] - unreleased
 
-Workflow-only correction after the first GitHub run of 0.1.3 (private
-repository, 2026-12-17): `test` 12/12 and `package` 4/4 passed, the
+Workflow-only correction after the first GitHub run of 0.1.3
+(2026-12-17, before publication): `test` 12/12 and `package` 4/4 passed, the
 `action` job failed. No change to the package code, its dependencies or
 the composite Action. Tests: tests/test_corrective_0_1_4.py.
 

@@ -4,8 +4,10 @@
 próprio arquivo, guarda um recibo que prova qual arquivo passou e impede a
 entrega de um que não passou.**
 
-> Situação: 0.1.4, alfa, candidata à publicação, ainda não publicada. A documentação principal está
-> em inglês ([README](../../README.md)); esta página a complementa.
+> Situação: 0.1.5, alfa, primeira versão pública. O formato da spec, o
+> predicado do recibo e a linha de comando ainda podem mudar antes da 1.0.
+> A documentação principal está em inglês
+> ([README](../../README.md)); esta página a complementa.
 
 ## O problema
 
@@ -26,6 +28,9 @@ Requisitos: Python 3.10+, FFmpeg e ffprobe no `PATH`. Uma dependência:
 PyYAML (MIT).
 
 ```bash
+pip install avproof
+git clone https://github.com/rickbtos/avproof   # specs de exemplo e demonstração
+cd avproof
 avproof check video.mp4 --spec examples/specs/web-1080p-landscape.yaml
 avproof gate video.mp4 --spec examples/specs/web-1080p-landscape.yaml --receipt video.mp4.avproof.json
 python examples/demo/run_demo.py      # demonstração completa com vídeos sintéticos
@@ -61,7 +66,10 @@ ferramenta ele mesmo. Relatórios importados podem reprovar, mas suas
 aprovações viram erro. Avisos que um verificador emite junto com a
 aprovação aparecem em `warnings` na saída `--json` e no modo texto.
 
-## Limitações da 0.1
+## Maturidade e limitações
+
+O avproof é software alfa. Use-o para barrar renders quebrados antes da
+entrega e mantenha uma pessoa na decisão quando o resultado importar.
 
 - Um recibo sem assinatura pode ser forjado de forma consistente por quem
   consegue recalculá-lo. O `verify` confere severidade, proveniência e
@@ -70,12 +78,25 @@ aprovação aparecem em `warnings` na saída `--json` e no modo texto.
 - `--recheck` mede de novo as checagens próprias e reexecuta os
   verificadores externos que o próprio avproof executou; relatórios
   importados não podem ser reexecutados. Um verificador ausente na máquina
-  vira aviso, exceto quando ele é exigido por `--require-checker`: desde a
-  0.1.3, o `--recheck` então falha com `RECHECK_REQUIRED_UNAVAILABLE`
-  (código 2).
+  vira aviso, exceto quando ele é exigido por `--require-checker`: o
+  `--recheck` então falha com `RECHECK_REQUIRED_UNAVAILABLE` (código 2).
 - Um arquivo de mídia por recibo; manifesto de pastas fica para depois.
-- Testado no Windows com Python 3.12 (0.1.3) e no Linux com Python 3.13 até
-  a 0.1.1. macOS, Python 3.10/3.11, o CI e a GitHub Action ainda não foram
-  executados (veja `docs/testing/test-report.md`).
+- Testado no GitHub Actions em Linux, macOS e Windows com Python 3.10 a
+  3.13, mais a Action composta no Linux, e localmente no Windows com
+  Python 3.12. Toda a mídia de teste é sintética: o avproof ainda não foi
+  usado em produções reais. Os testes com o qc-skill e o rendercheck reais
+  rodam só localmente, não no CI (veja `docs/testing/test-report.md`).
+- O avproof não abre conexões de rede, mas não consegue garantir isso para
+  verificadores de terceiros (veja `SECURITY.md`).
+- O URI do predicado do recibo (`https://avproof.dev/qc-result/v0.1`) é
+  provisório e serve só como identificador: o avproof nunca o acessa e o
+  projeto não controla o domínio `avproof.dev`. Se ele mudar, a mudança
+  terá versão nova e será anunciada no CHANGELOG, nunca feita em silêncio.
+
+## Ajuda e contribuições
+
+Dúvidas, relatos de defeito e casos de falha de renders reais são bem-vindos
+como issues, de preferência em inglês. Problemas de segurança devem ser
+relatados de forma privada, como descreve o `SECURITY.md`.
 
 Licença Apache 2.0.

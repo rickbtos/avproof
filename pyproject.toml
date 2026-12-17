@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avproof"
-version = "0.1.4"
+version = "0.1.5"
 description = "Verification gate for rendered audio/video: checks the file against a spec and keeps an in-toto QC receipt bound to it."
 readme = "README.md"
 license = "Apache-2.0"
@@ -24,6 +24,11 @@ classifiers = [
   "Topic :: Multimedia :: Video",
   "Topic :: Software Development :: Quality Assurance",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Environment :: Console",
   "Operating System :: OS Independent",
 ]
@@ -33,6 +38,12 @@ dependencies = ["PyYAML>=6.0,<7"]
 [project.optional-dependencies]
 # Test-only: cross-checks the shipped schemas with the reference validator.
 test = ["jsonschema>=4.23,<5"]
+
+[project.urls]
+Homepage = "https://github.com/rickbtos/avproof"
+Source = "https://github.com/rickbtos/avproof"
+Issues = "https://github.com/rickbtos/avproof/issues"
+Changelog = "https://github.com/rickbtos/avproof/blob/main/CHANGELOG.md"
 
 [project.scripts]
 avproof = "avproof.cli:main"

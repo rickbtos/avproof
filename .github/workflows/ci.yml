@@ -1,8 +1,7 @@
-# STATUS (0.1.4): 0.1.3 ran once on GitHub (private repository, 2026-12-17):
-# test 12/12 and package 4/4 passed; the action job failed because the demo
-# ran before avproof's dependencies were installed (fixed in 0.1.4, see the
-# CHANGELOG). 0.1.4 itself has NOT been executed on GitHub yet; a matrix entry
-# counts as passing only once this workflow has run on GitHub.
+# STATUS (0.1.5): 0.1.4 passed all 17 jobs of this workflow on GitHub
+# (private repository, 2026-12-17). 0.1.5 changes documentation and package
+# metadata only; a matrix entry counts as passing only once this workflow has
+# run on GitHub for the commit being released.
 # How to run it in a private repository: docs/testing/private-ci.md.
 name: ci
 on:

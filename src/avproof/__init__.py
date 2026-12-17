@@ -5,7 +5,7 @@ Public API is not stable before 1.0. See docs/architecture/adr/0011-exit-codes.m
 for the exit codes, which are a stable contract from 0.1.0 on.
 """
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 
 #: Every required check passed (and, for verify/gate, the receipt is valid).
 EXIT_PASS = 0

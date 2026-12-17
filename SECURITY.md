@@ -3,11 +3,26 @@
 avproof makes claims about files, so a bug that lets `verify` accept a
 tampered file, spec or receipt is a security issue.
 
+## Supported versions
+
+avproof is alpha. Only the latest release receives security fixes.
+
+| Version | Supported |
+|---|---|
+| 0.1.5 | yes |
+| older 0.1.x | no (never published) |
+
 ## Reporting
 
-Please do not open a public issue. Use GitHub's private vulnerability
-reporting on this repository once it is published. Until then, report to the
-maintainers privately.
+Please do not open a public issue. Report privately through GitHub's
+private vulnerability reporting:
+[Report a vulnerability](https://github.com/rickbtos/avproof/security/advisories/new).
+
+Include the avproof version, the command, the inputs needed to reproduce
+(spec, receipt, a small media file or the command that generates it) and
+what you expected. avproof is maintained on a best-effort basis: we aim to
+acknowledge a report within 7 days and will tell you what we plan to do.
+Please give us a reasonable time to release a fix before disclosing it.
 
 ## Scope
 
@@ -60,3 +75,11 @@ neither imports a network library for the checks avproof runs; rendercheck's
 optional vision check is the only part that calls a remote API. To enforce
 "no network" for third-party tools, run the check in a sandbox without
 network access (for example a container started with networking disabled).
+
+### GitHub Action
+
+The composite Action installs avproof from the Action's own files into a
+fresh virtual environment on the runner, fetching PyYAML and the build
+backend from PyPI, and passes inputs through the
+environment, never into the script text. Pin the Action to a release tag or
+a full commit SHA.

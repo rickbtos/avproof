@@ -1,9 +1,10 @@
-# Running CI for the first time in a private repository
+# Running CI in a private fork or copy
 
-`.github/workflows/ci.yml` and the composite Action (`action.yml`) have not
-run on GitHub yet. This page lists the steps for a first run in a private
-repository, before anything is made public. Nothing here publishes a
-package or creates a release.
+`.github/workflows/ci.yml` and the composite Action (`action.yml`) ran on
+GitHub for 0.1.4 (17 of 17 jobs; see `test-report.md`). This page lists the
+steps the maintainers followed for the first run in a private repository,
+before publication, and still applies if you run CI in a private fork or
+copy. Nothing here publishes a package or creates a release.
 
 ## Before you push
 

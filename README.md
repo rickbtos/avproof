@@ -4,8 +4,9 @@
 keep a receipt that proves which file passed, and refuse to deliver one
 that did not.**
 
-> Status: 0.1.4, alpha, release candidate. Not yet published. Documentation in Brazilian
-> Portuguese: [docs/pt-BR](docs/pt-BR/README.md).
+> Status: 0.1.5, alpha, first public release. The spec format, the receipt
+> predicate and the command line may still change before 1.0.
+> Documentation in Brazilian Portuguese: [docs/pt-BR](https://github.com/rickbtos/avproof/blob/main/docs/pt-BR/README.md).
 
 Video tools made by and for AI agents can exit 0 and still produce a wrong
 file: a frozen render, a black frame, missing or silent audio, the wrong
@@ -24,7 +25,9 @@ Requirements: Python 3.10+, FFmpeg and ffprobe on `PATH`. One runtime
 dependency: PyYAML (MIT).
 
 ```bash
-pip install .                       # not on PyPI yet
+pip install avproof
+git clone https://github.com/rickbtos/avproof   # example specs and the demo
+cd avproof
 avproof check video.mp4 --spec examples/specs/web-1080p-landscape.yaml
 avproof verify video.mp4 --spec examples/specs/web-1080p-landscape.yaml \
   --receipt video.mp4.avproof.json --recheck
@@ -96,16 +99,24 @@ only if every waiver in the receipt matches it exactly.
 ## Receipts
 
 Receipts are [in-toto Statement v1](https://github.com/in-toto/attestation)
-documents with a `https://avproof.dev/qc-result/v0.1` predicate (provisional
-URI), so existing tools can sign and store them. avproof contains no
-cryptography. It refuses signed envelopes rather than pretending to check
-them: verify the signature with your signing tool, then run `avproof verify`
-on the statement.
+documents with a `https://avproof.dev/qc-result/v0.1` predicate type, so
+existing tools can sign and store them. The predicate type is a provisional
+identifier, not a web address: avproof never fetches it, and the project
+does not own or control the `avproof.dev` domain. It may change before
+1.0; if it does, the change will be versioned and announced in the
+CHANGELOG, never made silently (see [GOVERNANCE.md](https://github.com/rickbtos/avproof/blob/main/GOVERNANCE.md)).
+avproof contains no cryptography. It refuses signed envelopes rather
+than pretending to check them: verify the signature with your signing tool,
+then run `avproof verify` on the statement.
 
 Every spec, receipt and waivers file is validated against its schema at run
 time, not only in tests.
 
-## Limitations (0.1)
+## Maturity and limitations
+
+avproof is alpha software, maintained on a best-effort basis. Use it to catch broken
+renders before delivery, and keep a person in the loop for anything that
+matters.
 
 - An unsigned receipt can be forged consistently by someone who can
   recompute it. `verify` checks that every external finding agrees with the
@@ -116,24 +127,40 @@ time, not only in tests.
   checkers that avproof ran itself; imported reports cannot be re-run. A
   checker missing on the verifying machine is a warning, unless the checker
   is named by `--require-checker`: then `--recheck` fails closed with
-  `RECHECK_REQUIRED_UNAVAILABLE` (exit 2), since 0.1.3.
+  `RECHECK_REQUIRED_UNAVAILABLE` (exit 2).
 - One media file per receipt; no folder manifests yet.
 - Detectors are FFmpeg's (`blackdetect`, `freezedetect`, `silencedetect`,
   `ebur128`) with your thresholds; they do not judge content.
-- Tested on Windows with Python 3.12 (0.1.3), and on Linux with Python 3.13
-  up to 0.1.1; macOS, Python 3.10/3.11, CI and the GitHub Action have not
-  been run yet. See [docs/testing/test-report.md](docs/testing/test-report.md).
+- Tested on GitHub Actions on Linux, macOS and Windows with Python 3.10 to
+  3.13, plus the composite Action on Linux, and locally on Windows with
+  Python 3.12. All test media is synthetic: avproof has not yet been run
+  on real productions. The tests against the real qc-skill and rendercheck
+  run only locally, not in CI. See [docs/testing/test-report.md](https://github.com/rickbtos/avproof/blob/main/docs/testing/test-report.md).
+- External checkers are other people's programs. avproof opens no network
+  connections itself, but it cannot enforce that for third-party tools; see
+  [SECURITY.md](https://github.com/rickbtos/avproof/blob/main/SECURITY.md).
+- The predicate type URI is provisional, and the project does not control
+  the `avproof.dev` domain (see Receipts above).
 
 ## Integrations
 
-[Recipes](docs/recipes/README.md) for FFmpeg pipelines, Remotion,
-HyperFrames, GitHub Actions, and an [agent skill](integrations/agent-skill/SKILL.md)
-for Codex and Claude Code.
+[Recipes](https://github.com/rickbtos/avproof/blob/main/docs/recipes/README.md) for FFmpeg pipelines, Remotion,
+HyperFrames, GitHub Actions, and an [agent skill](https://github.com/rickbtos/avproof/blob/main/integrations/agent-skill/SKILL.md)
+for coding agents such as Codex and Claude Code.
+
+## Getting help and contributing
+
+Questions, bug reports and failure cases from real renders are welcome as
+[issues](https://github.com/rickbtos/avproof/issues). Please report
+security problems privately, as described in [SECURITY.md](https://github.com/rickbtos/avproof/blob/main/SECURITY.md).
+See [CONTRIBUTING.md](https://github.com/rickbtos/avproof/blob/main/CONTRIBUTING.md) before opening a pull request.
 
 ## Project
 
-[Architecture decisions](docs/architecture/adr/) ·
-[Test plan](docs/testing/test-plan.md) ·
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Governance](GOVERNANCE.md)
+[Changelog](https://github.com/rickbtos/avproof/blob/main/CHANGELOG.md) ·
+[Architecture decisions](https://github.com/rickbtos/avproof/tree/main/docs/architecture/adr/) ·
+[Test plan](https://github.com/rickbtos/avproof/blob/main/docs/testing/test-plan.md) ·
+[Contributing](https://github.com/rickbtos/avproof/blob/main/CONTRIBUTING.md) · [Code of conduct](https://github.com/rickbtos/avproof/blob/main/CODE_OF_CONDUCT.md) ·
+[Security](https://github.com/rickbtos/avproof/blob/main/SECURITY.md) · [Governance](https://github.com/rickbtos/avproof/blob/main/GOVERNANCE.md)
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache License 2.0. See [LICENSE](https://github.com/rickbtos/avproof/blob/main/LICENSE) and [NOTICE](https://github.com/rickbtos/avproof/blob/main/NOTICE).

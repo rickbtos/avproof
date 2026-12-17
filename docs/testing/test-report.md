@@ -1,115 +1,78 @@
-# Test report (0.1.3, unreleased)
+# Test report (0.1.5)
 
 What was actually run, where, and with what result. A platform or tool
-appears under "Executed" only after it ran there. 0.1.3 is a release
-candidate: nothing here is a publication or an approval.
+appears under "Executed" only after it ran there.
 
-Date: 2026-12-17. Suite: `python -m unittest discover -s tests -v`.
+0.1.5 changes only documentation and package metadata. The results below
+are those of 0.1.4; the 0.1.5 build was checked locally (version,
+metadata and the contents of the wheel and the sdist). See the CHANGELOG.
+
+Date: 2026-12-17. Suite: `python -m unittest discover -s tests -t tests -v`.
 Demo: `python examples/demo/run_demo.py`.
 
-## Executed (Windows 10 x86_64, CPython 3.12.10, FFmpeg 9.0.2)
+## Executed
 
-### Stand-in suite (default)
+### GitHub Actions (`.github/workflows/ci.yml`)
 
-| Ran | OK | Skipped | Failed | Demo |
-|---|---|---|---|---|
-| 251 | 243 | 8 | 0 | 13/13 |
+Commit `2c222a1` (0.1.4), run on 2026-12-17: 17 of 17 jobs passed, no job
+re-run.
 
-0.1.2 had 236. The 15 new tests for 0.1.3 are in
-`tests/test_corrective_0_1_3.py` (14) and `tests/test_action.py` (1).
-Every skip depends on the machine:
+| Job | Platforms | Result |
+|---|---|---|
+| `test` | Linux, macOS, Windows x Python 3.10, 3.11, 3.12, 3.13 (12 jobs) | 256 tests each; 15 skipped on Linux and macOS, 13 on Windows; demo as documented |
+| `package` | Linux x Python 3.10-3.13 (4 jobs) | isolated build, build without isolation on `setuptools==84.1.0`, `avproof --version` from a clean venv |
+| `action` | Linux, Python 3.12 | install, demo, composite Action `check`, then `gate --recheck` with `json: "true"`; both JSON results kept |
 
-- 6: the real-checker tests, which run separately (below).
-- 2: symbolic-link tests (Windows without Developer Mode or administrator
-  rights).
+Expected skips in CI: the 6 tests against the real external checkers
+(they run only with `AVPROOF_REAL_CHECKERS=1`, below), 7 tests that check
+the maintainers' release workspace (absent from a clone of the repository),
+and 2 Windows-only tests on Linux and macOS.
 
-Five existing tests were updated because 0.1.3 changes their subject on
-purpose: the package version (two tests), the build-backend floor (now
-84.1), the CI workflow check (it now also builds without isolation) and the
-Action test that expected the old fixed result path (NEW-03).
+The previous version, 0.1.3, ran once before (`test` 12/12 and `package`
+4/4 passed; `action` failed because the job ran the demo before installing
+avproof). 0.1.4 fixes that job; see the CHANGELOG.
 
-### Tests for the review findings NEW-01..NEW-05
+### Local (Windows 10 x86_64, CPython 3.12.10, FFmpeg 9.0.2)
 
-`-k new01 ... -k new05` select them. All passed on 0.1.3. The same new tests
-were also run against an unmodified copy of the 0.1.2 code: they report 12
-failures there, counting sub-tests (NEW-02: 2, NEW-03: 2, NEW-04: 5,
-NEW-05: 3), which
-shows that they detect the findings; the two NEW-01 tests are skipped there
-because they check the workspace layout, not the code.
+| Ran | OK | Skipped | Failed |
+|---|---|---|---|
+| 256 | 248 | 8 | 0 |
 
-- NEW-01: `release/` holds only the current wheel and sdist; earlier
-  releases sit in `archive/releases/` with hashes unchanged.
-- NEW-02: a duplicate key in a waivers file is `WAIVERS_DUPLICATE_KEY`
-  (YAML and JSON, library and CLI); specs keep `SPEC_DUPLICATE_KEY`.
-- NEW-03: two JSON calls of the Action in one job write two different
-  files under `RUNNER_TEMP` and both are kept.
-- NEW-04: `--recheck` with a checker named by `--require-checker` that
-  cannot be run again (not installed, or imported report) fails with
-  `RECHECK_REQUIRED_UNAVAILABLE` (exit 2; `gate` writes no decision);
-  optional checkers still only warn.
-- NEW-05: every finding row in text output has the same two-space gap after
-  its label (PASS, FAIL, WARN, ERROR).
+The 8 skips: the 6 real-checker tests, which run separately (below), and 2
+symbolic-link tests that need Developer Mode or administrator rights on
+Windows. 0.1.3 had 251 tests; the 5 new ones are in
+`tests/test_corrective_0_1_4.py`.
 
 ### Real external checkers
 
 `AVPROOF_REAL_CHECKERS=1`, 6 tests (`tests/test_real_checkers.py`): 6 passed
-with qc-skill 1.4.5 (bundled wheel, pinned by hash) and rendercheck 0.4.1.
+locally with qc-skill 1.4.5 and rendercheck 0.4.1. See `real-checkers.md`.
 
 ### Build and installation
 
-- One release build: `python -m build --no-isolation` with setuptools
-  84.1.0 and build 1.3.0 (pinned by hash). The sdist is built first and
-  the wheel from the sdist. No warnings.
-- Wheel, fresh venv, PyYAML 6.0.5 pinned by hash, no index: `pip check`
-  clean, `avproof --version` = 0.1.3, the package imported from the venv,
-  check/verify --recheck/gate on video, audio-only WAV and silence, JSON
-  error contract, a reserved output name and a duplicate key in a waivers
-  file (NEW-02); media unchanged.
-- sdist, fresh venv, pip build isolation from a local folder holding only
-  setuptools 84.1.0 (the declared floor) and PyYAML: built and installed;
-  the same smoke steps passed.
-- Negative check: the same sdist with a local folder holding only
-  setuptools 77.0.3 is refused ("No matching distribution found for
-  setuptools>=84.1"); nothing is installed.
-
-### Supported Python versions (static checks only)
-
-Python 3.10, 3.11 and 3.13 are not installed on the test machine, so they
-were checked without running the suite:
-
-- Every pinned build and runtime dependency (pip 26.2.2, setuptools
-  84.1.0, build 1.3.0, packaging 25.0, pyproject_hooks 1.2.0, colorama
-  0.4.6, tomli 2.5.0 for 3.10, PyYAML 6.0.5) has a wheel for CPython
-  3.10, 3.11, 3.12 and 3.13 (Windows x86_64), and none requires a Python
-  newer than 3.10.
-- All source and test files parse with the Python 3.10 grammar, and a
-  search for standard-library APIs added in 3.11 or later found none.
-
-These checks do not replace running the suite; the CI matrix covers that
-once it runs.
+- Release build: `python -m build --no-isolation` with setuptools 84.1.0
+  and build 1.3.0, pinned by hash. The sdist is built first and the wheel
+  from the sdist.
+- In CI, the `package` job built and installed 0.1.4 on Python 3.10-3.13
+  (above).
+- The fuller installation checks ran locally on 0.1.3: the wheel and the
+  sdist in fresh virtual environments with PyYAML pinned by hash, `pip
+  check` clean, and check, verify --recheck and gate on video, an
+  audio-only WAV and silence; the same sdist with only setuptools 77.0.3
+  available was refused, as declared by the build-backend floor. The 0.1.4
+  wheel differs from 0.1.3 only in the version string and the metadata.
 
 ### Dependency vulnerabilities
 
-OSV.dev batch query, 2026-12-17, of every package in the three working
-venvs and the qc-skill commit: no known advisory.
-
-The build-backend floor was raised from `setuptools>=77` to
-`setuptools>=84.1` (decided in 0.1.3, replacing the open decision recorded
-in 0.1.2). OSV lists advisories for every setuptools release below 84.1.0
-(77.0.3: 5; 78.1.1: 3; 83.0.0 and 84.0.0: 1) and none for 84.1.0 or 84.2.1.
-setuptools 84.1.0 requires Python 3.10 or newer, the same as avproof, so no
-supported Python is dropped. Effect: a build without isolation needs
-setuptools 84.1 or newer in that environment; ordinary `pip install` with
-build isolation fetches it automatically.
+OSV.dev query, 2026-12-17, of every package in the development, build and
+external-checker environments: no known advisory. The build-backend floor
+is `setuptools>=84.1`, the first release with no OSV advisory.
 
 ## Not executed
 
-- GitHub Actions: the CI matrix (Linux, macOS, Windows; Python 3.10 to
-  3.13), the package job and the composite Action `action.yml` have not run
-  on GitHub. See `private-ci.md` for a first run in a private repository.
-- Linux and macOS: not run for 0.1.3 (Linux last ran for 0.1.1).
-- Running the suite on Python 3.10, 3.11 and 3.13 (see the static checks
-  above).
-- Symbolic-link collision tests on Windows (see above).
+- The real qc-skill and rendercheck in CI (local only, above).
+- The composite Action on macOS and Windows runners (Linux only).
+- Symbolic-link collision tests on Windows without Developer Mode.
 - Real productions: all media is synthetic.
 - Network isolation of external checkers: not enforced (see SECURITY.md).
+- Long or very large media beyond the Full HD benchmark in `examples/bench`.

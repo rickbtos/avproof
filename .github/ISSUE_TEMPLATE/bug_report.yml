@@ -1,0 +1,49 @@
+name: Bug report
+description: avproof crashed, gave a wrong verdict or a wrong exit code, or did not behave as documented.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, do not use this form: see SECURITY.md.
+        Please remove personal data from paths and logs, and attach only media you are allowed to share.
+  - type: input
+    id: version
+    attributes:
+      label: avproof version
+      description: Output of `avproof --version`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python version and FFmpeg version (`ffmpeg -version`, first line).
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and exit code
+      description: The exact command you ran and the exit code you got.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What happened, and what you expected
+      description: For a wrong verdict, say what was wrong (or right) with the file.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The `--json` output, and the spec you used if you can share it.
+      render: json
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: A small media file, or the FFmpeg command that generates one.
