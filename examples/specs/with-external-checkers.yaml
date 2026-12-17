@@ -1,0 +1,26 @@
+# Example: avproof's own checks plus two external checkers that avproof runs
+# itself, so their results are bound to this file and this configuration.
+# Install qc-skill and rendercheck separately; avproof does not install them.
+# Set AVPROOF_QC / AVPROOF_RENDERCHECK if they are not on PATH.
+avproof_spec: "0.1"
+name: web-1080p-with-external
+container:
+  format: [mp4]
+video:
+  codec: [h264]
+  width: 1920
+  height: 1080
+audio:
+  required: true
+loudness:
+  integrated_lufs: {value: -14, tolerance: 1}
+  true_peak_dbtp_max: -1.0
+external:
+  - checker: qc-skill
+    kind: video
+    rules:
+      # qc-skill 1.x rule sections (see `qc contract --json`); sent to qc-skill verbatim
+      video: {expected_width: 1920, expected_height: 1080, max_single_black_sec: 2.0}
+  - checker: rendercheck
+    # rendercheck flags that need no network; --rubric (remote vision API) is not allowed
+    args: ["--target-lufs", "-14", "--max-black", "0.5", "--max-freeze", "1.0"]

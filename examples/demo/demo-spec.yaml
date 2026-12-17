@@ -1,0 +1,32 @@
+# Spec for the demo's synthetic 320x180, 24 fps, 3 s clips.
+avproof_spec: "0.1"
+name: demo-320p
+container:
+  format: [mp4]
+video:
+  codec: [h264]
+  width: 320
+  height: 180
+  fps: {value: 24, tolerance: 0.01}
+  constant_frame_rate: true
+  max_pts_jitter_s: 0.008
+audio:
+  required: true
+  codec: [aac]
+  sample_rate: 48000
+  channels: 2
+duration: {value: 3, tolerance: 0.1}
+sync:
+  max_av_duration_diff_s: 0.25
+loudness:
+  integrated_lufs: {value: -14, tolerance: 1}
+  true_peak_dbtp_max: -1.0
+black_frames:
+  max_duration_s: 0.04
+  threshold: 0.10
+freeze:
+  max_duration_s: 1.0
+  threshold: 0.001
+silence:
+  max_duration_s: 0.5
+  threshold: -45

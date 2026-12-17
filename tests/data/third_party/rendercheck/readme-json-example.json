@@ -1,0 +1,10 @@
+{
+  "file": "lesson.mp4",
+  "results": [
+    {"status": "FAIL", "check": "loudness", "detail": "-34.0 LUFS is 18.0 dB quieter…"},
+    {"status": "PASS", "check": "dead air", "detail": "0.0 s silence"},
+    {"status": "SKIP", "check": "pace", "detail": "no --script given"}
+  ],
+  "failed": 1,
+  "skipped": 1
+}

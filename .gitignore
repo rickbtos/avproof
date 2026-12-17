@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+# Generated media and receipts in local experiments
+*.mp4
+*.mov
+*.mxf
+*.wav
+out/

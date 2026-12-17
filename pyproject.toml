@@ -1,0 +1,44 @@
+[build-system]
+# Floor (0.1.3): 84.1 is the first setuptools release with no known OSV
+# advisory (77.0.3-84.0.x carry CVE-2025-47273, CVE-2026-59890 and
+# GHSA-xmj3-9gf7-h52w); 77 would be enough for the PEP 639 `license` and
+# `license-files` fields. 84.1 requires Python >=3.10, the same as avproof.
+# Release builds pin the exact backend by hash (requirements-build.txt in the
+# release workspace) and run `python -m build --no-isolation`.
+requires = ["setuptools>=84.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avproof"
+version = "0.1.3"
+description = "Verification gate for rendered audio/video: checks the file against a spec and keeps an in-toto QC receipt bound to it."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{ name = "The avproof Authors" }]
+keywords = ["video", "audio", "quality-control", "qc", "attestation", "in-toto", "provenance", "ffmpeg", "ci"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Software Development :: Quality Assurance",
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Operating System :: OS Independent",
+]
+# ADR-0007: one runtime dependency. Versions checked on PyPI 2026-12-15.
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.optional-dependencies]
+# Test-only: cross-checks the shipped schemas with the reference validator.
+test = ["jsonschema>=4.23,<5"]
+
+[project.scripts]
+avproof = "avproof.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+avproof = ["schemas/*.json"]

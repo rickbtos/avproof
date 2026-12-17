@@ -1,0 +1,28 @@
+{
+  "schema": "qc/response@1",
+  "status": "completed",
+  "skill": {"id": "qc", "version": "0.1.0"},
+  "reused": false,
+  "cache": {"status": "miss", "policy": "use", "key": "..."},
+  "provenance": {
+    "skill": "qc", "skill_version": "0.1.0", "operation": "check",
+    "engine": {"ffmpeg_version": "6.1.1", "ffprobe_version": "6.1.1"},
+    "input": {"fingerprint": "sha256:...", "size_bytes": 12345678},
+    "identity": "...", "observed_at": "2026-01-01T00:00:00Z",
+    "measurement_source": "OBSERVED"
+  },
+  "report": {
+    "id": "qcreport_...", "version": "1", "operation": "check", "kind": "video",
+    "overall_status": "FAIL",
+    "checks": [
+      {"check_id": "video.resolution_matches_expected", "category": "video", "status": "PASS", "measurement_ids": ["video.width", "video.height"], "finding_codes": [], "evidence": {}},
+      {"check_id": "video.black_frames_within_tolerance", "category": "video", "status": "FAIL", "measurement_ids": ["video.black_segments"], "finding_codes": ["VIDEO_BLACK_FRAMES_EXCEEDED"], "evidence": {"total_sec": 3.2, "longest_sec": 2.1}}
+    ],
+    "measurements": [
+      {"id": "video.width", "category": "video", "name": "width", "value": 1920, "unit": "px", "source": "ffprobe", "estimated": false}
+    ],
+    "findings": [
+      {"code": "VIDEO_BLACK_FRAMES_EXCEEDED", "severity": "FAIL", "message": "longest black segment 2.1s exceeds 2.0s", "evidence": {"...": "..."}, "measurement_ids": ["video.black_segments"]}
+    ]
+  }
+}

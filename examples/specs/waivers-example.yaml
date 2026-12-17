@@ -1,0 +1,11 @@
+# Example waivers file: authorized exceptions after a check failed.
+# A waived failure stays a failure in the receipt and the verdict becomes
+# "waived" (exit 3). A gate accepts it only with --accept-waivers-from pointing
+# at the owner's own copy of this file.
+avproof_waivers: "0.1"
+waivers:
+  - id: W-2026-001
+    check: detect.black
+    reason: "One-frame flash in the title card approved by the director"
+    approved_by: "Post-production lead"
+    expires: "2027-03-31"

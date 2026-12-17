@@ -1,0 +1,40 @@
+# Example: a short film whose black, silent and frozen moments are intended.
+# The allow lists declare those ranges, so they pass and are reported as
+# allowlisted; the same artefacts anywhere else still fail. A range that only
+# partly covers a detected segment does not excuse it.
+avproof_spec: "0.1"
+name: cinematic-with-intent
+description: 1080p24 short film; opening fade, a held freeze-frame and a silent beat are part of the edit.
+container:
+  format: [mp4, mov]
+video:
+  codec: [h264, prores]
+  width: 1920
+  height: 1080
+  fps: {value: 23.976, tolerance: 0.01}
+  constant_frame_rate: true
+audio:
+  required: true
+  sample_rate: 48000
+  channels: 2
+sync:
+  max_av_duration_diff_s: 0.1
+loudness:
+  integrated_lufs: {value: -24, tolerance: 2}
+  true_peak_dbtp_max: -2.0
+black_frames:
+  max_duration_s: 0.04
+  threshold: 0.10
+  allow:
+    - {start: 0.0, end: 3.0, reason: "opening fade from black"}
+    - {start: 412.0, end: 420.0, reason: "end card on black before credits"}
+freeze:
+  max_duration_s: 0.5
+  threshold: 0.001
+  allow:
+    - {start: 187.5, end: 192.0, reason: "intentional freeze-frame on the reveal"}
+silence:
+  max_duration_s: 1.0
+  threshold: -60
+  allow:
+    - {start: 240.0, end: 246.0, reason: "scripted silent beat"}

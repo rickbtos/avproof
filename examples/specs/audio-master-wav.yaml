@@ -1,0 +1,18 @@
+# Audio-only deliverable: a 48 kHz stereo PCM WAV master, streaming loudness.
+# No `video` section, so no video check is expected or run. A file with a
+# video track (cover art excepted) still passes only what this spec asks.
+avproof_spec: "0.1"
+name: audio-master-wav
+container:
+  format: [wav]
+audio:
+  required: true
+  codec: [pcm_s16le, pcm_s24le]
+  sample_rate: 48000
+  channels: 2
+loudness:
+  integrated_lufs: {value: -14, tolerance: 1}
+  true_peak_dbtp_max: -1.0
+silence:
+  max_duration_s: 0.5
+  threshold: -45

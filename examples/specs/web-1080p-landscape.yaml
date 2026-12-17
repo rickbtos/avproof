@@ -1,0 +1,35 @@
+# Example deliverable spec (draft 0.1). Values are common web-delivery targets,
+# not a standard. Adjust per platform.
+avproof_spec: "0.1"
+name: web-1080p-landscape
+description: 1080p landscape video for web platforms, stereo AAC, -14 LUFS.
+container:
+  format: [mp4]
+video:
+  codec: [h264]
+  width: 1920
+  height: 1080
+  fps: {value: 24, tolerance: 0.05}
+  constant_frame_rate: true
+  max_pts_jitter_s: 0.008
+audio:
+  required: true
+  codec: [aac]
+  sample_rate: 48000
+  channels: 2
+sync:
+  max_av_duration_diff_s: 0.25
+loudness:
+  integrated_lufs: {value: -14, tolerance: 1}
+  true_peak_dbtp_max: -1.0
+black_frames:
+  max_duration_s: 0.04
+  threshold: 0.10
+  allow:
+    - {start: 0.0, end: 0.5, reason: "fade in from black"}
+freeze:
+  max_duration_s: 1.0
+  threshold: 0.002
+silence:
+  max_duration_s: 0.5
+  threshold: -45

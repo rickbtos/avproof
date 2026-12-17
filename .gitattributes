@@ -1,0 +1,7 @@
+# The spec digest in a receipt is the SHA-256 of the spec file's bytes, so
+# line endings must not change between machines.
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.py   text eol=lf

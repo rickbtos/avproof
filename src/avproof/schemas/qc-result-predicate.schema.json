@@ -1,0 +1,282 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avproof.dev/qc-result/v0.1",
+  "title": "avproof QC result predicate 0.1",
+  "description": "Predicate of an in-toto Statement v1 whose subject is the media file checked.",
+  "type": "object",
+  "required": [
+    "avproofVersion",
+    "spec",
+    "checkers",
+    "findings",
+    "waivers",
+    "verdict",
+    "run"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "required": [
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "method",
+        "media",
+        "config"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "builtin",
+            "executed",
+            "imported"
+          ]
+        },
+        "media": {
+          "enum": [
+            "bound",
+            "unbound"
+          ]
+        },
+        "config": {
+          "enum": [
+            "bound",
+            "unbound"
+          ]
+        },
+        "reportDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checker": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string"
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "range": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "checkId",
+        "checker",
+        "verdict",
+        "severity",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "checkId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "error"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "required",
+            "advisory"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "measured": {
+          "type": "object"
+        },
+        "expected": {
+          "type": "object"
+        },
+        "allowlisted": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "range",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "$ref": "#/$defs/range"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          }
+        },
+        "waiver": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "waiver": {
+      "type": "object",
+      "required": [
+        "id",
+        "checkId",
+        "checker",
+        "reason",
+        "approvedBy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checkId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10
+        },
+        "approvedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expires": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  },
+  "properties": {
+    "avproofVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+"
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "name",
+        "digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "checkers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/checker"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "waivers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/waiver"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "waived",
+        "error"
+      ]
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "startedOn",
+        "finishedOn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "startedOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedOn": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "environment": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

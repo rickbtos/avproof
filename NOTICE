@@ -1,0 +1,8 @@
+avproof
+Copyright 2026 The avproof Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+avproof invokes FFmpeg/ffprobe as external programs found on the user's
+system. FFmpeg is not bundled, linked or redistributed by this project and
+remains under its own licenses (LGPL/GPL, depending on the build).

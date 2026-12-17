@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://avproof.dev/schemas/spec/v0.1",
+  "title": "avproof deliverable spec 0.1",
+  "description": "What a deliverable must satisfy. Every section is optional, but at least one must be present; an absent section means that check is not run.",
+  "type": "object",
+  "required": [
+    "avproof_spec",
+    "name"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "tolerance": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "allowlist": {
+      "type": "array",
+      "description": "Time ranges where a detection is intentional (a fade, a pause, a held frame). A detection fully inside a range is reported but does not fail the check.",
+      "items": {
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    },
+    "detector": {
+      "type": "object",
+      "required": [
+        "max_duration_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_duration_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "allow": {
+          "$ref": "#/$defs/allowlist"
+        }
+      }
+    },
+    "external": {
+      "type": "object",
+      "required": [
+        "checker"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "checker": {
+          "enum": [
+            "qc-skill",
+            "rendercheck"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "video",
+            "audio"
+          ]
+        },
+        "rules": {
+          "type": "object",
+          "description": "qc-skill only: the exact rules object sent in the request."
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "rendercheck only: threshold and preset flags."
+        }
+      }
+    }
+  },
+  "properties": {
+    "avproof_spec": {
+      "const": "0.1"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "container": {
+      "type": "object",
+      "required": [
+        "format"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "codec": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fps": {
+          "$ref": "#/$defs/tolerance"
+        },
+        "constant_frame_rate": {
+          "type": "boolean"
+        },
+        "max_pts_jitter_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "codec": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "sample_rate": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "duration": {
+      "$ref": "#/$defs/tolerance"
+    },
+    "sync": {
+      "type": "object",
+      "required": [
+        "max_av_duration_diff_s"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_av_duration_diff_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "loudness": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "integrated_lufs": {
+          "$ref": "#/$defs/tolerance"
+        },
+        "true_peak_dbtp_max": {
+          "type": "number"
+        }
+      }
+    },
+    "black_frames": {
+      "$ref": "#/$defs/detector"
+    },
+    "freeze": {
+      "$ref": "#/$defs/detector"
+    },
+    "silence": {
+      "$ref": "#/$defs/detector"
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/external"
+      },
+      "minItems": 1
+    }
+  }
+}

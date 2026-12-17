@@ -1,0 +1,156 @@
+# avproof composite GitHub Action.
+# STATUS (0.1.3): prepared, NOT executed on GitHub runners yet. The argument
+# building below is exercised locally by tests/test_action.py (bash, stub
+# avproof); see docs/testing/test-report.md and docs/testing/private-ci.md.
+name: avproof
+description: Check an audio/video file against a deliverable spec and keep a verifiable QC receipt.
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  media:
+    description: Path to the audio/video file.
+    required: true
+  spec:
+    description: Path to the avproof spec (YAML or JSON).
+    required: true
+  receipt:
+    description: Where to write (check) or read (verify/gate) the receipt. Defaults to MEDIA.avproof.json.
+    required: false
+    default: ""
+  command:
+    description: "check (measure and write a receipt), verify (check an existing receipt) or gate (verify and apply the acceptance policy)."
+    required: false
+    default: check
+  waivers:
+    description: check only. Authorized exceptions file.
+    required: false
+    default: ""
+  import:
+    description: "check only. Existing checker reports to import, one NAME=REPORT per line (for example rendercheck=report.json)."
+    required: false
+    default: ""
+  accept-waivers-from:
+    description: gate only. The owner's accepted waivers file; without it a 'waived' verdict is rejected.
+    required: false
+    default: ""
+  require-checker:
+    description: verify/gate only. Checkers the receipt must include, one name per line.
+    required: false
+    default: ""
+  recheck:
+    description: verify/gate only. Re-measure the media and re-run the external checkers avproof ran.
+    required: false
+    default: "false"
+  decision-out:
+    description: gate only. Where to write the gate decision record (JSON).
+    required: false
+    default: ""
+  json:
+    description: "true: write avproof's machine-readable result to the file named by the result-json output."
+    required: false
+    default: "false"
+  install-ffmpeg:
+    description: Install FFmpeg with the runner's package manager if it is not on PATH.
+    required: false
+    default: "true"
+outputs:
+  exit-code:
+    description: avproof exit code (0 pass, 1 fail, 2 error, 3 waived not accepted, 4 invalid receipt).
+    value: ${{ steps.run.outputs.exit-code }}
+  receipt:
+    description: Path of the receipt.
+    value: ${{ steps.run.outputs.receipt }}
+  decision:
+    description: Path of the gate decision record, when decision-out was given.
+    value: ${{ steps.run.outputs.decision }}
+  result-json:
+    description: Path of the JSON result, when json is true.
+    value: ${{ steps.run.outputs.result-json }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - name: FFmpeg
+      if: inputs.install-ffmpeg == 'true'
+      shell: bash
+      run: |
+        if command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null; then ffmpeg -hide_banner -version | head -1; exit 0; fi
+        case "$RUNNER_OS" in
+          Linux)   sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg ;;
+          macOS)   brew install ffmpeg ;;
+          Windows) choco install ffmpeg -y --no-progress ;;
+        esac
+    - name: Install avproof in an isolated environment
+      shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/avproof-venv"
+        if [ "$RUNNER_OS" = "Windows" ]; then BIN="$RUNNER_TEMP/avproof-venv/Scripts"; else BIN="$RUNNER_TEMP/avproof-venv/bin"; fi
+        "$BIN/python" -m pip install --quiet "$GITHUB_ACTION_PATH"
+        echo "AVPROOF_BIN=$BIN" >> "$GITHUB_ENV"
+    - id: run
+      name: avproof ${{ inputs.command }}
+      shell: bash
+      env:
+        # Inputs go through the environment, never into the script text.
+        IN_MEDIA: ${{ inputs.media }}
+        IN_SPEC: ${{ inputs.spec }}
+        IN_RECEIPT: ${{ inputs.receipt }}
+        IN_COMMAND: ${{ inputs.command }}
+        IN_WAIVERS: ${{ inputs.waivers }}
+        IN_IMPORT: ${{ inputs.import }}
+        IN_ACCEPT: ${{ inputs.accept-waivers-from }}
+        IN_REQUIRE: ${{ inputs.require-checker }}
+        IN_RECHECK: ${{ inputs.recheck }}
+        IN_DECISION: ${{ inputs.decision-out }}
+        IN_JSON: ${{ inputs.json }}
+      run: |
+        set +e
+        RECEIPT="${IN_RECEIPT:-$IN_MEDIA.avproof.json}"
+        args=("$IN_COMMAND" "$IN_MEDIA" --spec "$IN_SPEC" --receipt "$RECEIPT")
+        lines() { printf '%s\n' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -v '^$'; }
+        refuse() { echo "avproof action: input '$1' applies to $2 only" >&2; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 2; }
+        case "$IN_COMMAND" in
+          check)
+            [ -n "$IN_ACCEPT" ] && refuse accept-waivers-from gate
+            [ -n "$IN_DECISION" ] && refuse decision-out gate
+            [ -n "$(lines "$IN_REQUIRE")" ] && refuse require-checker "verify and gate"
+            [ "$IN_RECHECK" = "true" ] && refuse recheck "verify and gate"
+            [ -n "$IN_WAIVERS" ] && args+=(--waivers "$IN_WAIVERS")
+            while IFS= read -r item; do args+=(--import "$item"); done < <(lines "$IN_IMPORT") ;;
+          verify|gate)
+            [ -n "$IN_WAIVERS" ] && refuse waivers check
+            [ -n "$(lines "$IN_IMPORT")" ] && refuse import check
+            [ "$IN_RECHECK" = "true" ] && args+=(--recheck)
+            while IFS= read -r item; do args+=(--require-checker "$item"); done < <(lines "$IN_REQUIRE")
+            if [ "$IN_COMMAND" = "gate" ]; then
+              [ -n "$IN_ACCEPT" ] && args+=(--accept-waivers-from "$IN_ACCEPT")
+              [ -n "$IN_DECISION" ] && args+=(--decision-out "$IN_DECISION")
+            else
+              [ -n "$IN_ACCEPT" ] && refuse accept-waivers-from gate
+              [ -n "$IN_DECISION" ] && refuse decision-out gate
+            fi ;;
+          *) echo "unknown command: $IN_COMMAND" >&2; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 2 ;;
+        esac
+        case "$IN_RECHECK" in true|false) ;; *) echo "recheck must be true or false" >&2; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 2 ;; esac
+        case "$IN_JSON" in true|false) ;; *) echo "json must be true or false" >&2; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 2 ;; esac
+        if [ "$IN_JSON" = "true" ]; then
+          # One new folder per call (NEW-03, 0.1.3): a second avproof step in the same job
+          # no longer overwrites the first step's result-json. mktemp -d works on Linux,
+          # macOS and Git Bash on Windows.
+          RESULT_DIR="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/avproof-result.XXXXXXXX")" || { echo "avproof action: cannot create a result folder" >&2; echo "exit-code=2" >> "$GITHUB_OUTPUT"; exit 2; }
+          RESULT="$RESULT_DIR/avproof-result.json"
+          "$AVPROOF_BIN/avproof" "${args[@]}" --json > "$RESULT"
+          code=$?
+          cat "$RESULT"
+          echo "result-json=$RESULT" >> "$GITHUB_OUTPUT"
+        else
+          "$AVPROOF_BIN/avproof" "${args[@]}"
+          code=$?
+        fi
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "receipt=$RECEIPT" >> "$GITHUB_OUTPUT"
+        [ -n "$IN_DECISION" ] && echo "decision=$IN_DECISION" >> "$GITHUB_OUTPUT"
+        exit $code
