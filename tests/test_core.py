@@ -27,7 +27,7 @@ def f(verdict: str, severity: str = "required", waiver: str | None = None) -> di
 
 class VerdictRules(unittest.TestCase):
     def test_version_and_exit_codes(self):
-        self.assertEqual(avproof.__version__, "0.1.3")
+        self.assertEqual(avproof.__version__, "0.1.4")
         self.assertEqual((avproof.EXIT_PASS, avproof.EXIT_FAIL, avproof.EXIT_ERROR,
                           avproof.EXIT_WAIVED, avproof.EXIT_INVALID), (0, 1, 2, 3, 4))
 

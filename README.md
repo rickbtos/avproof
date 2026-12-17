@@ -4,7 +4,7 @@
 keep a receipt that proves which file passed, and refuse to deliver one
 that did not.**
 
-> Status: 0.1.3, alpha, release candidate. Not yet published. Documentation in Brazilian
+> Status: 0.1.4, alpha, release candidate. Not yet published. Documentation in Brazilian
 > Portuguese: [docs/pt-BR](docs/pt-BR/README.md).
 
 Video tools made by and for AI agents can exit 0 and still produce a wrong

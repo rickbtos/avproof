@@ -2,6 +2,25 @@
 
 All notable changes are documented here. Format: Keep a Changelog. Versioning: SemVer.
 
+## [0.1.4] - unreleased
+
+Workflow-only correction after the first GitHub run of 0.1.3 (private
+repository, 2026-12-17): `test` 12/12 and `package` 4/4 passed, the
+`action` job failed. No change to the package code, its dependencies or
+the composite Action. Tests: tests/test_corrective_0_1_4.py.
+
+### Fixed
+- **CI `action` job installs avproof before the demo.** The job ran
+  `examples/demo/run_demo.py` on a bare Python, so every scenario stopped
+  with `DEPENDENCY_MISSING` (PyYAML) and the composite Action was never
+  reached. The job now runs `python -m pip install .` first.
+- **Job count in docs/testing/private-ci.md**: a full run is 17 jobs
+  (12 test, 4 package, 1 action), not 14.
+
+### Changed
+- Version 0.1.4. In the release workspace the 0.1.3 wheel and sdist move,
+  unchanged, to `archive/releases/0.1.3/`.
+
 ## [0.1.3] - unreleased
 
 Stabilisation before a first public release: five minor findings (NEW-01..NEW-05)

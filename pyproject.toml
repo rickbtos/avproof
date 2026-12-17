@@ -10,7 +10,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "avproof"
-version = "0.1.3"
+version = "0.1.4"
 description = "Verification gate for rendered audio/video: checks the file against a spec and keeps an in-toto QC receipt bound to it."
 readme = "README.md"
 license = "Apache-2.0"

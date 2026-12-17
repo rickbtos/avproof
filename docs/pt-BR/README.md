@@ -4,7 +4,7 @@
 próprio arquivo, guarda um recibo que prova qual arquivo passou e impede a
 entrega de um que não passou.**
 
-> Situação: 0.1.3, alfa, candidata à publicação, ainda não publicada. A documentação principal está
+> Situação: 0.1.4, alfa, candidata à publicação, ainda não publicada. A documentação principal está
 > em inglês ([README](../../README.md)); esta página a complementa.
 
 ## O problema

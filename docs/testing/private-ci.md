@@ -32,7 +32,7 @@ The workflow runs on every push and pull request:
 | `action` | Linux, Python 3.12 | the Action runs `check` and then `gate --recheck` with `json: "true"`; both JSON results exist and are different files |
 
 Hosted runners consume GitHub Actions minutes. On a private repository the
-free allowance depends on the account's plan; a full run is 14 jobs, most
+free allowance depends on the account's plan; a full run is 17 jobs (12 test, 4 package, 1 action), most
 of them a few minutes long, with macOS minutes counted at a higher rate.
 Check the account's billing page before pushing repeatedly.
 

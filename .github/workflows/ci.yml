@@ -1,7 +1,9 @@
-# STATUS (0.1.3): prepared, NOT executed on GitHub yet. Where the suite has
-# actually been run is recorded in docs/testing/test-report.md; a matrix
-# entry counts as passing only once this workflow has run on GitHub.
-# How to run it the first time in a private repository: docs/testing/private-ci.md.
+# STATUS (0.1.4): 0.1.3 ran once on GitHub (private repository, 2026-12-17):
+# test 12/12 and package 4/4 passed; the action job failed because the demo
+# ran before avproof's dependencies were installed (fixed in 0.1.4, see the
+# CHANGELOG). 0.1.4 itself has NOT been executed on GitHub yet; a matrix entry
+# counts as passing only once this workflow has run on GitHub.
+# How to run it in a private repository: docs/testing/private-ci.md.
 name: ci
 on:
   push:
@@ -73,6 +75,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Install avproof for the demo
+        # 0.1.4: the demo runs the CLI from src/ and needs PyYAML. Without this
+        # step it stopped with DEPENDENCY_MISSING and the Action steps were
+        # skipped. The composite Action still installs its own copy.
+        run: python -m pip install .
       - name: Synthetic clip and spec
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
